@@ -17,9 +17,14 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-26.04
-    # The deploy token lives in this environment, which only main and v* tags can use.
     environment: production
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
     steps:
+      - name: Get a Cloudflare credential
+        uses: oneloneraven/coraxia/.github/actions/cloudflare-credential@411ef0211cd67f9ac771de94913492ff302171d3 # v0.14.0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -30,12 +35,8 @@ jobs:
       - run: pnpm run tailwind:build
       # Once, before either deploy: beta and production share the database (ADR-0020).
       - name: Record D1 restore point before migrating
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
         run: pnpm exec wrangler d1 time-travel info climbing-logbook
       - name: Apply D1 migrations
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
         run: pnpm exec wrangler d1 migrations apply climbing-logbook --remote
       # workflow_dispatch is a manual override that deploys production only.
       - name: Determine deploy classification
@@ -66,7 +67,6 @@ jobs:
         run: pnpm run deploy:build && pnpm exec wrangler deploy --env=beta --tag "$(git describe --tags --exact-match HEAD 2>/dev/null || git rev-parse --short HEAD)"
         env:
           CLOUDFLARE_ENV: beta
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
       # --env="" pins deploy-time validation to env.production.
       - name: Deploy to production
         id: deploy_production
@@ -74,12 +74,10 @@ jobs:
         run: pnpm run deploy:build && pnpm exec wrangler deploy --env="" --tag "$(git describe --tags --exact-match HEAD 2>/dev/null || git rev-parse --short HEAD)"
         env:
           CLOUDFLARE_ENV: production
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
       - name: Re-seed the demo accounts if their seed changed
         if: steps.classify.outputs.previous_tag != ''
         env:
           PREVIOUS_TAG: ${{ steps.classify.outputs.previous_tag }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
         run: |
           if git diff --quiet "$PREVIOUS_TAG" "$GITHUB_REF_NAME" -- scripts/seed-demo-accounts.mjs shared/demo-personas.js shared/grade-data.js shared/health-consent.js server/lib/hardest-beta.js; then
             echo "Demo seed unchanged since $PREVIOUS_TAG."
