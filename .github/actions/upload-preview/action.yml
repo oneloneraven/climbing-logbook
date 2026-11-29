@@ -1,11 +1,8 @@
 name: Build and deploy a Preview
-description: Builds against the preview environment and creates or updates a Cloudflare Preview (#1338). CLOUDFLARE_ENV=preview at build time is what binds the preview database.
+description: Needs CLOUDFLARE_API_TOKEN in the job's environment. Builds against the preview environment and creates or updates a Cloudflare Preview (#1338). CLOUDFLARE_ENV=preview at build time is what binds the preview database.
 inputs:
   name:
     description: The Preview's name, e.g. pr-123 or main
-    required: true
-  api-token:
-    description: Cloudflare API token
     required: true
 outputs:
   url:
@@ -23,7 +20,6 @@ runs:
     - id: upload
       shell: bash
       env:
-        CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
         PREVIEW_NAME: ${{ inputs.name }}
       run: |
         set -euo pipefail
