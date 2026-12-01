@@ -65,7 +65,7 @@
     "webdriverio": "10.2.0",
     "world-atlas": "^2.0.2",
     "world-countries": "^5.1.0",
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.169.0"
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.28",
