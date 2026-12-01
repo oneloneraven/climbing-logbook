@@ -75,6 +75,8 @@ const NODE_TESTS = [
 
 export default defineConfig({
   test: {
+    // Off until cloudflare/workers-sdk#16349: the Workers pool sends the cached module graph as one message, over workerd's 32 MiB limit.
+    fsModuleCache: false,
     coverage: {
       provider: "v8",
       include: ["shared/**/*.js", "server/**/*.js", "client/**/*.js"],

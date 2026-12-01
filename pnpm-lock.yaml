@@ -16,7 +16,6 @@ overrides:
   minimatch@10: ^11.0.3
 
 patchedDependencies:
-  '@cloudflare/vitest-plugin': 8c37a64d5a22b5fcda1dc6765f98c73c8bd14074c163a87f01566682a53a4202
   webdriverio: db54472ff412869cddbaa3320a4fa6c3da1b18e683a603fe97446818cab4a553
 
 importers:
@@ -59,7 +58,7 @@ importers:
         version: 1.70.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))(workerd@1.20261119.1)(wrangler@4.166.0(@cloudflare/workers-types@5.20261122.2)(@types/node@26.6.6)(vitest@5.1.1))
       '@cloudflare/vitest-plugin':
         specifier: ^1.9.0
-        version: 1.9.0(patch_hash=8c37a64d5a22b5fcda1dc6765f98c73c8bd14074c163a87f01566682a53a4202)(@types/node@26.6.6)(vitest@5.1.1)
+        version: 1.9.0(@types/node@26.6.6)(vitest@5.1.1)
       '@cloudflare/workers-types':
         specifier: ^5.20261122.2
         version: 5.20261122.2
@@ -4141,7 +4140,7 @@ snapshots:
       - utf-8-validate
       - workerd
 
-  '@cloudflare/vitest-plugin@1.9.0(patch_hash=8c37a64d5a22b5fcda1dc6765f98c73c8bd14074c163a87f01566682a53a4202)(@types/node@26.6.6)(vitest@5.1.1)':
+  '@cloudflare/vitest-plugin@1.9.0(@types/node@26.6.6)(vitest@5.1.1)':
     dependencies:
       cjs-module-lexer: 1.2.3
       esbuild: 0.28.2
