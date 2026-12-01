@@ -1,7 +1,7 @@
 diff --git a/dist/pool/index.mjs b/dist/pool/index.mjs
 --- a/dist/pool/index.mjs
 +++ b/dist/pool/index.mjs
-@@ -15940,9 +15940,17 @@
+@@ -15981,9 +15981,17 @@
  	}
  	if (inlined !== response || response === null || typeof response !== "object" || Array.isArray(response)) return inlined;
  	let hasCachedModules = false;
