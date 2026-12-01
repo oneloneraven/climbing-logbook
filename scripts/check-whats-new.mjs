@@ -1,9 +1,14 @@
 // A PR that makes a release must say what climbers will notice, even if that's nothing.
 import { hasWhatsNewHeading, placeholdersIn, whatsNewFromPrBody } from "./lib/whats-new.mjs";
 
-const { body = "", labels = [] } = JSON.parse(process.env.PR_JSON ?? "{}");
+const { body = "", labels = [], author } = JSON.parse(process.env.PR_JSON ?? "{}");
 if (!labels.some(({ name }) => /^release: (major|minor|patch)$/.test(name))) {
   console.log("No release, so no What's new needed.");
+  process.exit(0);
+}
+// Dependabot writes its own description, and a dependency bump isn't something climbers notice.
+if (author?.is_bot === true && author.login === "app/dependabot") {
+  console.log("A Dependabot update, so no What's new needed.");
   process.exit(0);
 }
 if (!hasWhatsNewHeading(body ?? "")) {
