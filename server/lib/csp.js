@@ -1,11 +1,11 @@
 export function contentSecurityPolicy(nonce) {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' https://challenges.cloudflare.com`,
+    `script-src 'self' 'nonce-${nonce}' https://challenges.cloudflare.com https://static.cloudflareinsights.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
-    // Help > What's new reads beta's release list; the feedback and report forms post to Engage.
-    "connect-src 'self' https://beta.climbinglogbook.com https://engage-api.oneloneraven.com",
+    // Help > What's new reads beta's release list; the feedback and report forms post to Engage; the beacon reports visits.
+    "connect-src 'self' https://beta.climbinglogbook.com https://engage-api.oneloneraven.com https://cloudflareinsights.com",
     "frame-src https://challenges.cloudflare.com",
     "object-src 'none'",
     "base-uri 'self'",

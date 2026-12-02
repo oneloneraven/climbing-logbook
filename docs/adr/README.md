@@ -52,7 +52,7 @@ GitHub, the same treatment every other doc in this repo already gets.
 | 0012 | Client-side modularization: esbuild + ES modules + factories, no framework | Accepted, bundler choice superseded by 0021 |
 | 0013 | PR preview deployments via wrangler versions upload | Superseded by 0036 |
 | 0014 | Closed-beta invite gate, togglable off rather than removed | Accepted, partially superseded by 0016 |
-| 0015 | Cloudflare Web Analytics with EU exclusion, not a cookie consent banner | Accepted |
+| 0015 | Cloudflare Web Analytics with EU exclusion, not a cookie consent banner | Superseded by 0042 |
 | 0016 | Beta invite claim/release runs as a request-level wrapper, not a Better Auth hook | Accepted |
 | 0017 | Connectivity-first resilience is scoped to the owner's write-path, not every page | Accepted |
 | 0018 | Server-side aggregation for derived views, no client-side fallback | Superseded by 0031 |
@@ -79,5 +79,6 @@ GitHub, the same treatment every other doc in this repo already gets.
 | 0039 | No Safari e2e until Safari supports WebDriver BiDi | Accepted |
 | 0040 | Feedback and issue reports are triaged in Engage, not on the admin host | Accepted, supersedes part of 0034 |
 | 0041 | Named Access service tokens may read the admin usage figures, and nothing else | Accepted, amends 0034 |
+| 0042 | Count every visitor on legitimate interests, with the Worker's own beacon honouring GPC and DNT | Accepted, supersedes 0015 |
 
 Every ADR is kept in the private vault, at `oneloneraven-vault/climbing-logbook/adr/`. This index lists their numbers and titles only.

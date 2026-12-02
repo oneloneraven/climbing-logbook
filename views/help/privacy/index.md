@@ -83,7 +83,9 @@ If your browser or an extension stops Climbing Logbook storing your logbook, it 
 
 ## Visit statistics
 
-We count visits to see which pages get used and what devices people use. It doesn't use cookies, and it doesn't follow you around or build a profile of you.
+We count visits to see which pages help people. Each visit records the page, the website that sent you, your country, what kind of device and browser you use, and how quickly the page loaded. It doesn't use cookies, store anything on your device or keep your IP address, so we can't link one visit to another or build a profile of you. We count visits this way wherever you are.
+
+If your browser sends a Global Privacy Control or Do Not Track signal, we don't count your visit. Most browsers have a setting for one or both.
 
 ## Trends and reporting
 
