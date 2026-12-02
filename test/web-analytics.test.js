@@ -48,6 +48,30 @@ describe("the visit-statistics beacon (#1784)", () => {
     }
   });
 
+  it("is left out of an owner's own pages, the admin host and any address with a query string, and stays on public profiles", async () => {
+    const env = { WEB_ANALYTICS_TOKEN: TOKEN };
+    const beaconOn = async url => (await withBeacon(new Request(url), env, page()).text()).includes("beacon.min.js");
+    expect(await beaconOn("https://my.climbinglogbook.com/climber/log")).toBe(false);
+    expect(await beaconOn("https://beta.climbinglogbook.com/climber/account/health/")).toBe(false);
+    expect(await beaconOn("https://admin.climbinglogbook.com/users")).toBe(false);
+    expect(await beaconOn("https://climbinglogbook.com/reset-password/?token=abc")).toBe(false);
+    expect(await beaconOn("https://my.climbinglogbook.com/-/login/?returnTo=%2Fclimber%2Flog")).toBe(false);
+    expect(await beaconOn("https://my.climbinglogbook.com/climber")).toBe(true);
+    expect(await beaconOn("https://climbinglogbook.com/")).toBe(true);
+  });
+
+  it("is left out when the visitor came from a page whose address the beacon mustn't report as the referrer", async () => {
+    const env = { WEB_ANALYTICS_TOKEN: TOKEN };
+    const from = async referrer =>
+      (await withBeacon(visit({ Referer: referrer }), env, page()).text()).includes("beacon.min.js");
+    expect(await from("https://my.climbinglogbook.com/climber/log")).toBe(false);
+    expect(await from("https://climbinglogbook.com/login/?returnTo=%2Fclimber%2Flog")).toBe(false);
+    expect(await from("https://admin.climbinglogbook.com/users")).toBe(false);
+    expect(await from("https://climbinglogbook.com/help/")).toBe(true);
+    expect(await from("https://my.climbinglogbook.com/")).toBe(true);
+    expect(await from("not a url")).toBe(true);
+  });
+
   it("leaves anything that isn't a successful page alone", () => {
     const env = { WEB_ANALYTICS_TOKEN: TOKEN };
     const json = Response.json({ ok: true });
