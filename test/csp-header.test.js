@@ -18,13 +18,24 @@ describe("the Worker-sent CSP (#1042)", () => {
     expect(first.headers.get(CSP_HEADER)).toContain("frame-ancestors 'none'");
   });
 
-  it("lets the pages read beta's release list and post to Engage, and nothing else off-site (#1506, #1709)", async () => {
+  it("lets the pages read beta's release list, post to Engage and report visits, and nothing else off-site (#1506, #1709, #1784)", async () => {
     const res = await exports.default.fetch("https://climbinglogbook.com/help/whats-new/");
     const connect = res.headers
       .get(CSP_HEADER)
       .split("; ")
       .find(d => d.startsWith("connect-src"));
-    expect(connect).toBe("connect-src 'self' https://beta.climbinglogbook.com https://engage-api.oneloneraven.com");
+    expect(connect).toBe(
+      "connect-src 'self' https://beta.climbinglogbook.com https://engage-api.oneloneraven.com https://cloudflareinsights.com",
+    );
+  });
+
+  it("lets the visit-statistics beacon load (#1784)", async () => {
+    const res = await exports.default.fetch("https://climbinglogbook.com/help/");
+    const script = res.headers
+      .get(CSP_HEADER)
+      .split("; ")
+      .find(d => d.startsWith("script-src"));
+    expect(script).toContain(" https://static.cloudflareinsights.com");
   });
 
   it("is on the error page", async () => {

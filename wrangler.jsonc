@@ -88,7 +88,8 @@
         "BETA_GATE_ENABLED": "true",
         "RATE_LIMITING_ENABLED": "true",
         "ACCESS_TEAM_DOMAIN": "ravendarque.cloudflareaccess.com",
-        "ACCESS_AUD": "d63c4a6b2ab69f2f2cc6b3b43e1224a4f5b19a2534156329a52fcbb9177a6f7d"
+        "ACCESS_AUD": "d63c4a6b2ab69f2f2cc6b3b43e1224a4f5b19a2534156329a52fcbb9177a6f7d",
+        "WEB_ANALYTICS_TOKEN": "35ece33b161f4f9a92a4cbb238308ab6"
       },
       "ratelimits": [
         { "name": "AUTH_RATE_LIMITER", "namespace_id": "1292", "simple": { "limit": 10, "period": 60 } },
@@ -209,7 +210,8 @@
       "vars": {
         "APP_ENV": "beta",
         "BETA_GATE_ENABLED": "true",
-        "RATE_LIMITING_ENABLED": "true"
+        "RATE_LIMITING_ENABLED": "true",
+        "WEB_ANALYTICS_TOKEN": "35ece33b161f4f9a92a4cbb238308ab6"
       },
       "ratelimits": [
         { "name": "AUTH_RATE_LIMITER", "namespace_id": "1292", "simple": { "limit": 10, "period": 60 } },

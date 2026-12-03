@@ -1,6 +1,7 @@
 import { handleLiveness, handleReadiness } from "./api/health.js";
 import { handleCspReport } from "./api/csp-report.js";
 import { withContentSecurityPolicy } from "./lib/csp.js";
+import { withBeacon } from "./lib/web-analytics.js";
 import { capRequestBody } from "./lib/body-limit.js";
 import { cleanUp } from "./lib/cleanup.js";
 import { rereadStaleMovements } from "./lib/hardest-beta.js";
@@ -155,7 +156,7 @@ export default {
       if (capped instanceof Response) return capped;
       const response = await handleRequest(capped, env, ctx, log);
       if (response.status >= 500) log.warn("request.failed", { status: response.status });
-      return withContentSecurityPolicy(response);
+      return withContentSecurityPolicy(withBeacon(request, env, response));
     } catch (err) {
       const ref = request.headers.get("cf-ray") ?? crypto.randomUUID();
       log.error("request.unhandled", { err, ref, status: 500 });
