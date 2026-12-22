@@ -35,6 +35,12 @@ jobs:
               - *relevant
               # Help pages are Markdown content; the test job builds them, and no e2e test reads them.
               - '!views/help/**/*.md'
+              # The app isn't built from these; this workflow and its actions still count.
+              - '!.claude/**'
+              - '!.bootstrap/**'
+              - '!.github/*.*'
+              - '!.github/scripts/**'
+              - '!.github/workflows/!(test).yml'
 
   lint:
     needs: changes
