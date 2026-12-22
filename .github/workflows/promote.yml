@@ -1,12 +1,14 @@
 name: Promote to production
+run-name: Promote ${{ inputs.tag }}
 
+# Run it on the tag it promotes: the deploy credential is only given to release tags (docs/versioning.md).
 # Tags are cumulative snapshots of main, so the latest includes everything beta has (ADR-0020).
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to promote (defaults to the latest tag if left blank)"
-        required: false
+        description: "The release tag to deploy to production, e.g. v2.146.0"
+        required: true
         type: string
 
 permissions:
@@ -28,28 +30,24 @@ jobs:
     steps:
       - name: Get a Cloudflare credential
         uses: oneloneraven/coraxia/.github/actions/cloudflare-credential@a0e5ef3d80c73876360a864b2f65a53af0ab287a # v0.15.0
+      - name: Check the run is on the release tag it promotes
+        env:
+          REF: ${{ github.ref }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' isn't a vX.Y.Z release tag."
+            exit 1
+          fi
+          if [ "$REF" != "refs/tags/$TAG" ]; then
+            echo "::error::Run Promote on the tag itself: gh workflow run promote.yml --ref $TAG -f tag=$TAG"
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # Full history and tags, to resolve the latest tag and check out an earlier one.
+          # Full history and tags: the help pages list What's new from the release tags.
           fetch-depth: 0
-      - name: Resolve tag to promote
-        id: resolve
-        env:
-          TAG: ${{ inputs.tag }}
-        run: |
-          if [ -z "$TAG" ]; then
-            TAG=$(git tag -l 'v*' --sort=-v:refname | head -1)
-            echo "No tag input given -- resolved to latest: $TAG"
-          fi
-          if ! git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "::error::Tag '$TAG' does not exist in this repository."
-            exit 1
-          fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-      - run: git checkout "$TAG"
-        env:
-          TAG: ${{ steps.resolve.outputs.tag }}
       - uses: $/.github/actions/setup-node-pnpm
       - run: pnpm run html:build
       - run: pnpm run tailwind:build
@@ -63,7 +61,7 @@ jobs:
         id: deploy_production
         run: pnpm run deploy:build && pnpm exec wrangler deploy --env="" --tag "$TAG"
         env:
-          TAG: ${{ steps.resolve.outputs.tag }}
+          TAG: ${{ inputs.tag }}
           CLOUDFLARE_ENV: production
       - name: Tell Discord
         if: always() && steps.deploy_production.outcome != 'skipped' && steps.deploy_production.outcome != ''
@@ -71,5 +69,17 @@ jobs:
         with:
           webhook: ${{ secrets.DISCORD_DEPLOYS_WEBHOOK }}
           environment: production
-          version: ${{ steps.resolve.outputs.tag }}
+          version: ${{ inputs.tag }}
           outcome: ${{ steps.deploy_production.outcome }}
+
+  mark-released:
+    needs: promote
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    steps:
+      - name: Mark the GitHub Release as the latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest

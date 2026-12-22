@@ -135,7 +135,7 @@ version bump; the other three trigger the release workflow below.
 When a labelled PR merges, `.github/workflows/release.yml` reads the label,
 finds the latest existing `vX.Y.Z` tag, calculates the new version with the
 `semver` package, then creates and pushes **only** the new tag (no commit,
-no push to `main`) and creates a GitHub Release with auto-generated notes —
+no push to `main`) and creates a GitHub pre-release with auto-generated notes —
 no manual step required. Because it never pushes to `main`, this never
 interacts with branch protection on `main` — tags aren't covered by it.
 The tag goes on the merged PR's own merge commit, not the tip of `main`, so two PRs merged moments apart each get their own tag. Every merged PR's run tags each released PR since the latest tag, oldest first, so a run that GitHub cancels while it waits (the `release` concurrency group keeps only one waiting) loses nothing: the next run tags that PR too.
@@ -149,6 +149,13 @@ the default `GITHUB_TOKEN`, since GitHub doesn't let a
 `workflow_dispatch` (Actions tab → "Release" → Run workflow) still exists
 as a manual override, for a corrective release or anything unusual that
 doesn't fit the normal PR-merge flow.
+
+Each release starts as a pre-release, because most tags only deploy to beta.
+"Promote to production" deploys a chosen tag to production, then marks its
+release as the latest one, so GitHub's latest release is always what's in
+production. `deploy.yml` does the same for a tag that deploys straight to
+production. Run Promote on the tag itself:
+`gh workflow run promote.yml --ref vX.Y.Z -f tag=vX.Y.Z`.
 
 ## What's new
 
