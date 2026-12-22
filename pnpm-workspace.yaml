@@ -30,6 +30,7 @@ overrides:
   markdown-it@14: '^14.3.3'
   minimatch@3: '^11.0.3'
   minimatch@10: '^11.0.3'
+  css-what@6: '^8.1.0'
 
 patchedDependencies:
   webdriverio: patches/webdriverio.patch
