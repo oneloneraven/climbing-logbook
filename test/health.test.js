@@ -72,11 +72,17 @@ describe("health checks (#1043)", () => {
     expect(db.prepare).toHaveBeenCalledTimes(1);
   });
 
-  it("writes no logs on success", async () => {
+  it("logs only the request itself on success", async () => {
     const spies = ["log", "warn", "error"].map(m => vi.spyOn(console, m).mockImplementation(() => {}));
     await fetchJson("/-/api/health");
     await fetchJson("/-/api/health/ready");
-    for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    const [info, warn, error] = spies;
+    expect(info.mock.calls.map(([line]) => JSON.parse(line)).map(({ event, route }) => [event, route])).toEqual([
+      ["request", "/-/api/health"],
+      ["request", "/-/api/health/ready"],
+    ]);
+    expect(warn).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
   });
 });
 

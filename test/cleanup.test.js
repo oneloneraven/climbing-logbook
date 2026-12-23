@@ -251,7 +251,7 @@ describe("re-reading hardest-move betas after an interpreter upgrade (#1526)", (
 
     expect(await rereadStaleMovements(env, log)).toBe(1);
     expect(await snapshot("unreadable")).toEqual(before);
-    expect(log.warn).toHaveBeenCalledWith("reread.skipped", expect.objectContaining({ entryId: "unreadable" }));
+    expect(log.warn).toHaveBeenCalledWith("reread.skipped", { error: expect.any(Error) });
   });
 
   it("runs on its own hourly cron", async () => {

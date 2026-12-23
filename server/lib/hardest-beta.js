@@ -106,8 +106,8 @@ export async function rereadStaleMovements(env, log) {
     let movements;
     try {
       movements = hardestBetaMovements(climb.hardest_beta);
-    } catch (err) {
-      log.warn("reread.skipped", { entryId: climb.id, err });
+    } catch (error) {
+      log.warn("reread.skipped", { error });
       return [];
     }
     // Written only if the beta is still what was read, so a save in between keeps its own reading.

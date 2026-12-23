@@ -74,7 +74,7 @@ export async function handleGrantPainInjuryConsent(request, env, userId, log) {
        WHERE NOT EXISTS (SELECT 1 FROM consents WHERE user_id = ? AND purpose = ? AND ${CURRENT})`,
     ).bind(crypto.randomUUID(), userId, purpose, version, now, userId, purpose),
   ]);
-  log?.info("consent.pain_injury.granted", { userId });
+  log?.info("consent.pain_injury.granted");
   if (granted.meta.changes > 0) await noticeHealthData(request, env, userId, log, "healthDataOn");
   return new Response(null, { status: 204 });
 }
@@ -101,7 +101,7 @@ export async function handleWithdrawPainInjuryConsent(request, env, userId, log)
     ).bind(new Date().toISOString(), userId, PAIN_INJURY.purpose),
   ]);
   const deleted = touched.meta.changes;
-  log?.info("consent.pain_injury.withdrawn", { userId, count: deleted });
+  log?.info("consent.pain_injury.withdrawn", { count: deleted });
   if (withdrawn.meta.changes > 0) await noticeHealthData(request, env, userId, log, "healthDataOff");
   return json({ deleted });
 }

@@ -15,8 +15,8 @@ async function requestClear(env, userId) {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     return { ok: res.ok, retry: retryable(res.status), fields: { status: res.status } };
-  } catch (err) {
-    return { ok: false, retry: true, fields: { err } };
+  } catch (error) {
+    return { ok: false, retry: true, fields: { error } };
   }
 }
 
