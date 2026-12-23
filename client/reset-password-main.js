@@ -1,4 +1,3 @@
-// Better Auth validates the emailed token before redirecting here with ?token= or ?error=.
 const form = document.getElementById("reset-form");
 const errorEl = document.getElementById("reset-error");
 const submitBtn = document.getElementById("reset-submit-btn");
@@ -11,12 +10,16 @@ function showError(message) {
   errorEl.focus();
 }
 
-const params = new URLSearchParams(window.location.search);
-const token = params.get("token");
-
-if (!token) {
+function showInvalid() {
   form.hidden = true;
   invalidEl.hidden = false;
+}
+
+const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+window.addEventListener("hashchange", () => window.location.reload());
+
+if (!token) {
+  showInvalid();
 } else {
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -40,6 +43,10 @@ if (!token) {
       }
 
       const data = await res.json().catch(() => null);
+      if (data?.code === "INVALID_TOKEN") {
+        showInvalid();
+        return;
+      }
       showError(data?.message || `Reset failed (${res.status}).`);
     } catch {
       showError("Network error -- check your connection and try again.");

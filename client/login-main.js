@@ -8,8 +8,6 @@ import { isCancelled, passkeyAutofillAvailable, passkeysSupported, signInWithPas
 const RECOVERY_TOKEN = new URLSearchParams(window.location.search).get("two-step-recovery");
 if (!RECOVERY_TOKEN) redirectIfLoggedIn(document.getElementById("page-content"));
 
-const RESET_PASSWORD_URL = `${window.location.origin}/reset-password/`;
-
 const form = document.getElementById("login-form");
 const errorEl = document.getElementById("login-error");
 const infoEl = document.getElementById("login-info");
@@ -120,7 +118,7 @@ forgotPasswordBtn.addEventListener("click", async () => {
     const res = await fetch("/-/api/auth/request-password-reset", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: emailInput.value, redirectTo: RESET_PASSWORD_URL, turnstileToken }),
+      body: JSON.stringify({ email: emailInput.value, turnstileToken }),
     });
     const data = await res.json().catch(() => null);
 

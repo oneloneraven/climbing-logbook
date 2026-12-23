@@ -97,7 +97,7 @@ describe("password reset", () => {
     expect(emailSend).toHaveBeenCalledTimes(1);
     expect(sentEmails()[0].subject).toMatch(/reset/i);
 
-    const token = extractToken(sentEmails()[0].html, "reset-password/");
+    const token = extractToken(sentEmails()[0].html, "/reset-password/#token=");
     const resetRes = await jsonRequest("POST", "/-/api/auth/reset-password", {
       newPassword: "a-brand-new-password",
       token,
@@ -117,11 +117,20 @@ describe("password reset", () => {
     expect(newPasswordRes.status).toBe(403); // still unverified -- correct password, but sign-in itself requires verification (see above)
   });
 
+  it("links to the reset page with the token only after the #, so no server is sent it", async () => {
+    await signUp();
+    emailSend.mockClear();
+    await jsonRequest("POST", "/-/api/auth/request-password-reset", { email: SIGNUP.email, turnstileToken: "t" });
+    const link = new URL(sentEmails()[0].html.match(/href="([^"]*reset-password[^"]*)"/)[1]);
+    expect(link.pathname + link.search).toBe("/reset-password/");
+    expect(link.hash).toMatch(/^#token=[A-Za-z0-9]{24}$/);
+  });
+
   it("rejects a reused reset token", async () => {
     await signUp();
     emailSend.mockClear();
     await jsonRequest("POST", "/-/api/auth/request-password-reset", { email: SIGNUP.email, turnstileToken: "t" });
-    const token = extractToken(sentEmails()[0].html, "reset-password/");
+    const token = extractToken(sentEmails()[0].html, "/reset-password/#token=");
 
     expect(
       (await jsonRequest("POST", "/-/api/auth/reset-password", { newPassword: "first-new-password", token })).status,
