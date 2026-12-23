@@ -14,3 +14,12 @@ export async function resolveUser(request, env) {
 export async function resolveUserId(request, env) {
   return (await resolveUser(request, env))?.id ?? null;
 }
+
+/**
+ * Whether an account is someone's own, or one that exists to run the service, such as the synthetic monitor.
+ * @returns {Promise<"user" | "internal">}
+ */
+export async function callerKind(env, userId) {
+  const row = await env.LOGBOOK_DB.prepare(`SELECT is_internal FROM settings WHERE user_id = ?`).bind(userId).first();
+  return row?.is_internal ? "internal" : "user";
+}

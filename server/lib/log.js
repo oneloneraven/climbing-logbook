@@ -87,7 +87,7 @@ export function createLogger({ env, request, route }) {
  * id that finds its log line, so nobody has to log who the person was.
  * @template {LogEnv} Env
  * @template Ctx
- * @param {(request: Request, env: Env, ctx: Ctx, log: Logger) => Promise<Response>} handler
+ * @param {(request: Request, env: Env, ctx: Ctx, log: Logger, noteCaller: (caller: Promise<import("./metrics.js").Caller>) => void) => Promise<Response>} handler `noteCaller` takes a lookup that the response doesn't wait for
  * @param {(url: URL, env: Env) => string} routeOf a route template such as `/items/:id`, never the raw path
  * @param {(url: URL, ref: string, env: Env) => Response} onError
  * @returns {(request: Request, env: Env, ctx?: Ctx) => Promise<Response>}
@@ -98,21 +98,35 @@ export function withErrorBoundary(handler, routeOf, onError) {
     const url = new URL(request.url);
     const route = routeOf(url, env);
     const log = createLogger({ env, request, route });
+    /** @type {Promise<import("./metrics.js").Caller> | undefined} */
+    let caller;
     /** @param {number} status */
     const measure = status => {
-      const durationMs = Date.now() - started;
-      recordRequest(env, {
+      const metric = {
         route,
         method: request.method,
         environment: env.APP_ENV ?? "unknown",
         version: appVersion(env),
         status,
-        durationMs,
-      });
-      return durationMs;
+        durationMs: Date.now() - started,
+      };
+      if (caller) {
+        const written = caller
+          .catch(() => /** @type {const} */ (""))
+          .then(who => recordRequest(env, { ...metric, caller: who }));
+        /** @type {{ waitUntil?: (promise: Promise<unknown>) => void } | undefined} */ (ctx)?.waitUntil?.(written);
+      } else {
+        recordRequest(env, metric);
+      }
+      return metric.durationMs;
+    };
+    /** @param {Promise<import("./metrics.js").Caller>} lookup */
+    const noteCaller = lookup => {
+      caller = lookup;
+      lookup.catch(() => {});
     };
     try {
-      const response = await handler(request, env, /** @type {Ctx} */ (ctx), log);
+      const response = await handler(request, env, /** @type {Ctx} */ (ctx), log, noteCaller);
       log.info("request", { status: response.status, durationMs: measure(response.status) });
       return response;
     } catch (error) {

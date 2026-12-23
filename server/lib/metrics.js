@@ -1,7 +1,8 @@
 /**
  * @typedef {{ indexes: string[], blobs: string[], doubles: number[] }} DataPoint
  * @typedef {{ writeDataPoint: (point: DataPoint) => void }} AnalyticsEngineDataset
- * @typedef {{ route: string, method: string, environment: string, version: string, status: number, durationMs: number }} RequestMetric
+ * @typedef {"user" | "internal" | ""} Caller someone's signed-in account, one that exists to run the service, or neither; never which account
+ * @typedef {{ route: string, method: string, environment: string, version: string, status: number, durationMs: number, caller?: Caller }} RequestMetric
  */
 
 /**
@@ -10,8 +11,12 @@
  * @param {RequestMetric} metric
  * @returns {DataPoint}
  */
-export function requestPoint({ route, method, environment, version, status, durationMs }) {
-  return { indexes: [environment], blobs: [route, method, environment, version], doubles: [status, durationMs] };
+export function requestPoint({ route, method, environment, version, status, durationMs, caller = "" }) {
+  return {
+    indexes: [environment],
+    blobs: [route, method, environment, version, caller],
+    doubles: [status, durationMs],
+  };
 }
 
 /**
