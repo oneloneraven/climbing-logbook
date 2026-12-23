@@ -151,7 +151,9 @@ export function createAuth(env, hostname, log) {
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
-      sendResetPassword: ({ user, url }) => emailSender.sendPasswordResetEmail(user.email, url),
+      // After the #, so opening the link never sends the token to a server.
+      sendResetPassword: ({ user, url, token }) =>
+        emailSender.sendPasswordResetEmail(user.email, new URL(`/reset-password/#token=${token}`, url).href),
     },
     emailVerification: {
       sendVerificationEmail: ({ user, url }) => emailSender.sendVerificationEmail(user.email, url),

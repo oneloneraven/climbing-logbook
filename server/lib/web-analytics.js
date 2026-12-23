@@ -3,11 +3,13 @@ import { isAdminHost } from "../api/admin.js";
 
 const TOKEN = /^[0-9a-f]{32}$/;
 
+const RESET_PAGE = /^\/reset-password(\/|$)/;
+
 const optedOut = request => request.headers.get("Sec-GPC") === "1" || request.headers.get("DNT") === "1";
 
-// The beacon reports the address and the referrer: an owner's pages name them, and query strings can carry a username or reset token.
+// The beacon reports the address and the referrer: an owner's pages name them, query strings can carry a username, and the reset page's holds a token.
 const revealing = ({ hostname, pathname, search }) =>
-  Boolean(search) || isAdminHost(hostname) || Boolean(matchOwnerRoute(pathname));
+  Boolean(search) || isAdminHost(hostname) || RESET_PAGE.test(pathname) || Boolean(matchOwnerRoute(pathname));
 
 function counted(request) {
   const referrer = URL.parse(request.headers.get("Referer") ?? "");

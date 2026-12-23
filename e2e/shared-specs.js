@@ -12,6 +12,7 @@ export const SHARED_SPEC_NAMES = [
   "per-user-data",
   "queue-replay",
   "register",
+  "reset-password",
   "terms-prompt",
   "two-step-recovery",
   "zero-friction-redirect",
