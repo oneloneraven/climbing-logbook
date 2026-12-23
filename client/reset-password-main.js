@@ -15,8 +15,12 @@ function showInvalid() {
   invalidEl.hidden = false;
 }
 
-const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
-window.addEventListener("hashchange", () => window.location.reload());
+const tokenInAddress = () => new URLSearchParams(window.location.hash.slice(1)).get("token");
+const token = tokenInAddress();
+// A newer link opened in the same tab; the skip link changes the hash too, but holds no token.
+window.addEventListener("hashchange", () => {
+  if (tokenInAddress()) window.location.reload();
+});
 
 if (!token) {
   showInvalid();

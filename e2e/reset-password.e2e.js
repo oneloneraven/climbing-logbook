@@ -12,10 +12,12 @@ describe("reset password", () => {
     await expect($("#reset-invalid")).toBeDisplayed();
   });
 
-  it("takes the token from after the #, and shows the expired state when it's refused", async () => {
+  it("keeps the form when the skip link is used, and shows the expired state when the token is refused", async () => {
     await browser.url("/reset-password/#token=not-a-real-token");
 
     await expect($("#reset-form")).toBeDisplayed();
+    await browser.execute(() => document.querySelector('a[href="#main"]').click());
+    await browser.waitUntil(() => browser.execute(() => location.hash === "#main"));
     await $("#password").setValue("a-brand-new-password");
     await $("#reset-submit-btn").click();
 
