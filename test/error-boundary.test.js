@@ -10,7 +10,7 @@ afterEach(() => {
 
 function errorLines() {
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-  return () => spy.mock.calls.map(([line]) => JSON.parse(line)).filter(line => line.event === "request.unhandled");
+  return () => spy.mock.calls.map(([line]) => JSON.parse(line)).filter(line => line.event === "request");
 }
 
 describe("the error boundary (#1032)", () => {
@@ -27,8 +27,8 @@ describe("the error boundary (#1032)", () => {
     const logged = lines();
     expect(logged).toHaveLength(1);
     expect(logged[0]).toMatchObject({ ref: "ray-123-LHR", route: "/-/api/test/throw", status: 500 });
-    expect(logged[0].err.message).toBe("Test error (#1032)");
-    expect(JSON.stringify(logged[0])).not.toMatch(/knee|nix@example/);
+    expect(logged[0].error.name).toBe("Error");
+    expect(JSON.stringify(logged[0])).not.toMatch(/Test error|knee|nix@example/);
   });
 
   it("answers a page throw with a page that gives the reference and a prefilled report link", async () => {

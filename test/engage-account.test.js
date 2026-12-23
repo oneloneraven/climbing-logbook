@@ -76,7 +76,7 @@ describe("clearing a deleted account's reference in Engage (#1710)", () => {
     await clearEngageAccount(env, log, "user-1", 0);
     expect(calls).toHaveLength(2);
     expect(log.warn.mock.calls).toEqual([
-      ["engage.account.retry", { err: expect.any(TypeError) }],
+      ["engage.account.retry", { error: expect.any(TypeError) }],
       ["engage.account.failed", { status: 500 }],
     ]);
     expect(JSON.stringify(log.warn.mock.calls)).not.toContain("user-1");

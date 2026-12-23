@@ -206,24 +206,33 @@ why Better Auth replaced Cloudflare Access as the mechanism itself.
 - **Use the logger, not `console.*`.** `createLogger` (`server/lib/log.js`)
   writes one JSON object per event, with the request's `ray`, route
   template, environment and release version, so Workers Logs can filter on
-  each field. `server/index.js` builds one per request. The one exception
+  each field. The Worker's `fetch` is wrapped in `withErrorBoundary`, which
+  builds one per request, logs the request with its status and duration, and
+  writes its request metrics (the fixed fields in `server/lib/metrics.js`)
+  to Analytics Engine. The one exception
   is local dev's email print (`EMAIL_DELIVERY: "log"`), which writes
   the recipient and link to the developer's own terminal and refuses to
   run anywhere `APP_ENV` isn't `development`.
 - **Name events as stable, dotted names**, such as `email.failed` or
-  `request.unhandled`. Put the details in fields, not in the event name.
+  `reread.done`. Put the details in fields, not in the event name.
 - **Levels:** `error` for something that failed and needs looking at,
-  `warn` for a handled failure (any 5xx), `info` for a notable step that
-  worked, `debug` for detail that's only useful while investigating.
+  `warn` for a handled failure, `info` for a notable step that worked and
+  for every answered request, whatever its status.
 - **Never log a body, an email address, a password, token or cookie, or
-  any entry field** (notes, injury, RPE). The logger only passes fields on
-  its allowlist and writes `"[redacted]"` for anything else. Add a field
-  to the allowlist only when it's safe under the telemetry policy,
-  with a test.
-- **Identify a person by their internal user id only,** never by username
-  or email.
+  any entry field** (notes, injury, RPE). The logger drops any field that
+  isn't on its allowlist. Add one only after checking it against the rules
+  in [privacy](privacy.md#operational-telemetry), with a test.
+- **Never log who someone is,** by user id, username or email. The error's
+  reference finds its log line.
+- **Log a route as its template** (`/:username/log`), never the raw path,
+  and an error as its class and stack frames, never its message. A new
+  route needs a line in `server/lib/route-template.js`, or it counts as
+  `other`.
+- **No secret in a new URL.** Tokens, codes and credentials travel in a
+  request body or a header: the host's request logs, browser history and
+  the `Referer` header all keep URLs.
 - **Let errors reach the boundary.** Don't catch an error just to tidy it
-  up in a handler. The boundary in `server/index.js` logs it once, and
+  up in a handler. The boundary (`withErrorBoundary`) logs it once, and
   gives the person a reference they can quote in a report.
 
 ### Comments and docs

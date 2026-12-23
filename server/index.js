@@ -24,7 +24,7 @@ import { refuseUntilTermsAgreed } from "./lib/terms.js";
 import { RESOURCE_ROUTES } from "./routes.js";
 import { json } from "./lib/json.js";
 import { errorResponse } from "./lib/error-response.js";
-import { appVersion, createLogger } from "./lib/log.js";
+import { appVersion, createLogger, withErrorBoundary } from "./lib/log.js";
 import { PUBLIC_DATA_PATH, routeTemplate } from "./lib/route-template.js";
 import { handlePerHostAsset, perHostAssetPath } from "./api/app-identity.js";
 import { handleAdminHost, isAdminHost } from "./api/admin.js";
@@ -146,32 +146,31 @@ const THROWABLE_ENVS = new Set(["development", "e2e", "preview"]);
 // Its own hourly run, so it fits Workers Free's CPU limit and can't stop the daily clean-up (#1696).
 const REREAD_CRON = "47 * * * *";
 
+async function answer(request, env, ctx, log) {
+  if (THROW_PATHS.has(new URL(request.url).pathname) && THROWABLE_ENVS.has(env.APP_ENV)) {
+    throw new Error("Test error (#1032)");
+  }
+  const capped = await capRequestBody(request);
+  if (capped instanceof Response) return capped;
+  const response = await handleRequest(capped, env, ctx, log);
+  return withContentSecurityPolicy(withBeacon(request, env, response));
+}
+
 export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const log = createLogger({ request, env, route: routeTemplate(url, RESOURCE_PATHS) });
-    try {
-      if (THROW_PATHS.has(url.pathname) && THROWABLE_ENVS.has(env.APP_ENV)) throw new Error("Test error (#1032)");
-      const capped = await capRequestBody(request);
-      if (capped instanceof Response) return capped;
-      const response = await handleRequest(capped, env, ctx, log);
-      if (response.status >= 500) log.warn("request.failed", { status: response.status });
-      return withContentSecurityPolicy(withBeacon(request, env, response));
-    } catch (err) {
-      const ref = request.headers.get("cf-ray") ?? crypto.randomUUID();
-      log.error("request.unhandled", { err, ref, status: 500 });
-      return withContentSecurityPolicy(errorResponse(url, ref, appVersion(env)));
-    }
-  },
+  fetch: withErrorBoundary(
+    answer,
+    url => routeTemplate(url, RESOURCE_PATHS),
+    (url, ref, env) => withContentSecurityPolicy(errorResponse(url, ref, appVersion(env))),
+  ),
 
   async scheduled(controller, env) {
     const log = createLogger({ env, route: "scheduled" });
     if (controller.cron === REREAD_CRON) {
       try {
         log.info("reread.done", { count: await rereadStaleMovements(env, log) });
-      } catch (err) {
-        log.error("reread.failed", { err });
-        throw err;
+      } catch (error) {
+        log.error("reread.failed", { error });
+        throw error;
       }
       return;
     }
@@ -185,9 +184,9 @@ export default {
         count: reencrypted.count,
         blocked: reencrypted.failed,
       });
-    } catch (err) {
-      log.error("cleanup.failed", { err });
-      throw err;
+    } catch (error) {
+      log.error("cleanup.failed", { error });
+      throw error;
     }
   },
 };

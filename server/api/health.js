@@ -24,8 +24,8 @@ async function d1Answers(env, log) {
   try {
     await Promise.race([env.LOGBOOK_DB.prepare("SELECT 1").first(), timeout]);
     return true;
-  } catch (err) {
-    log.warn("health.ready.failed", { code: "d1", err });
+  } catch (error) {
+    log.warn("health.ready.failed", { code: "d1", error });
     return false;
   } finally {
     clearTimeout(timer);

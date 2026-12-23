@@ -51,6 +51,7 @@
   // deployments: elsewhere there's no client IP (docs/app-architecture.md in the vault, Better Auth configuration).
   // ACCESS_AUD is the admin Access application's audience tag, from the identity stack, coraxia (#1707).
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "analytics_engine_datasets": [{ "binding": "REQUESTS", "dataset": "climbing_logbook_requests" }],
   "vars": {
     "APP_ENV": "development",
     "EMAIL_DELIVERY": "log",
@@ -83,6 +84,7 @@
       "triggers": { "crons": ["17 3 * * *", "47 * * * *"] },
       "name": "climbing-logbook",
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "analytics_engine_datasets": [{ "binding": "REQUESTS", "dataset": "climbing_logbook_requests" }],
       "vars": {
         "APP_ENV": "production",
         "BETA_GATE_ENABLED": "true",
@@ -121,6 +123,7 @@
       "workers_dev": true,
       "routes": [],
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "analytics_engine_datasets": [{ "binding": "REQUESTS", "dataset": "climbing_logbook_requests" }],
       "vars": {
         "APP_ENV": "preview",
         "BETA_GATE_ENABLED": "true",
@@ -151,6 +154,7 @@
       // Each PR's Preview (#1338) inherits none of the above, so it repeats what the app needs.
       "previews": {
         "version_metadata": { "binding": "CF_VERSION_METADATA" },
+        "analytics_engine_datasets": [{ "binding": "REQUESTS", "dataset": "climbing_logbook_requests" }],
         "vars": {
           "APP_ENV": "preview",
           "BETA_GATE_ENABLED": "true",
@@ -189,6 +193,7 @@
       "workers_dev": true,
       "routes": [],
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "analytics_engine_datasets": [{ "binding": "REQUESTS", "dataset": "climbing_logbook_requests" }],
       "vars": {
         "APP_ENV": "e2e",
         "BETA_GATE_ENABLED": "true",
@@ -207,6 +212,7 @@
         { "pattern": "beta.climbinglogbook.com/*", "zone_name": "climbinglogbook.com" }
       ],
       "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "analytics_engine_datasets": [{ "binding": "REQUESTS", "dataset": "climbing_logbook_requests" }],
       "vars": {
         "APP_ENV": "beta",
         "BETA_GATE_ENABLED": "true",
