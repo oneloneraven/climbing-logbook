@@ -19,7 +19,7 @@ import { handleSignUp } from "./lib/sign-up.js";
 import { handleChangeEmail, handlePasswordResetRequest, handleVerificationResend } from "./lib/email-routes.js";
 
 export { RecipientEmailLimiter } from "./lib/email-limit.js";
-import { resolveUser } from "./lib/session.js";
+import { callerKind, resolveUser } from "./lib/session.js";
 import { refuseUntilTermsAgreed } from "./lib/terms.js";
 import { RESOURCE_ROUTES } from "./routes.js";
 import { json } from "./lib/json.js";
@@ -32,7 +32,7 @@ import { handleAdminHost, isAdminHost } from "./api/admin.js";
 const RESOURCE_PATHS = Object.keys(RESOURCE_ROUTES);
 const STATIC_PAGE = /^\/($|(help|login|register|reset-password)(\/|$)|-\/launch\/)/;
 
-async function handleRequest(request, env, ctx, log) {
+async function handleRequest(request, env, ctx, log, noteCaller) {
   const { hostname, pathname } = new URL(request.url);
   const method = request.method;
 
@@ -58,7 +58,8 @@ async function handleRequest(request, env, ctx, log) {
 
   if (hostname.startsWith("my.") && isRead) {
     const ownerRoute = matchOwnerRoute(pathname);
-    if (ownerRoute) return forMethod(await handleOwnedRoute(request, env, ownerRoute.username, ownerRoute.page));
+    if (ownerRoute)
+      return forMethod(await handleOwnedRoute(request, env, ownerRoute.username, ownerRoute.page, noteCaller));
 
     const match = pathname.match(/^\/([^/]+)\/?$/);
     if (match) return forMethod(await handlePublicProfile(request, env, match[1]));
@@ -67,7 +68,8 @@ async function handleRequest(request, env, ctx, log) {
   // Beta enrolment is checked by the page (client/channel-guard.js): a cached shell never reaches here.
   if ((hostname.startsWith("beta.") || env.OWNER_PAGES_ON_ANY_HOST === "true") && isRead) {
     const ownerRoute = matchOwnerRoute(pathname);
-    if (ownerRoute) return forMethod(await handleOwnedRoute(request, env, ownerRoute.username, ownerRoute.page));
+    if (ownerRoute)
+      return forMethod(await handleOwnedRoute(request, env, ownerRoute.username, ownerRoute.page, noteCaller));
   }
 
   const perHostAsset = perHostAssetPath(hostname, pathname);
@@ -115,6 +117,7 @@ async function handleRequest(request, env, ctx, log) {
   if (handler) {
     const user = await resolveUser(request, env);
     if (!user) return json({ error: "Unauthorized" }, 401);
+    noteCaller(callerKind(env, user.id));
     if (!isRead) {
       const limited = await limitWrite(env, user.id, log);
       if (limited) return limited;
@@ -146,13 +149,13 @@ const THROWABLE_ENVS = new Set(["development", "e2e", "preview"]);
 // Its own hourly run, so it fits Workers Free's CPU limit and can't stop the daily clean-up (#1696).
 const REREAD_CRON = "47 * * * *";
 
-async function answer(request, env, ctx, log) {
+async function answer(request, env, ctx, log, noteCaller) {
   if (THROW_PATHS.has(new URL(request.url).pathname) && THROWABLE_ENVS.has(env.APP_ENV)) {
     throw new Error("Test error (#1032)");
   }
   const capped = await capRequestBody(request);
   if (capped instanceof Response) return capped;
-  const response = await handleRequest(capped, env, ctx, log);
+  const response = await handleRequest(capped, env, ctx, log, noteCaller);
   return withContentSecurityPolicy(withBeacon(request, env, response));
 }
 
