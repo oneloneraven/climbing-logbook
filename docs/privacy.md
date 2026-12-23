@@ -41,9 +41,10 @@ loosen them.
   other identifier for a person; error messages, unless the message is a
   fixed string the code wrote; and anything the product treats as sensitive.
 - **The host's request logs:** the hosting platform keeps its own record of
-  each request, including the full URL, within the same short window. That
-  is part of hosting the service rather than something the code writes, so
-  the rules above don't cover it; it is why a URL never carries a secret.
+  each request, including the URL without its query string, within the same
+  short window. That is part of hosting the service rather than something the
+  code writes, so the rules above don't cover it; it is why a URL never
+  carries a secret.
 - **Retention:** per-request logs stay within the platform's own short
   window. Anything kept longer is aggregate only: counts and rates, never a
   row per request or per person.

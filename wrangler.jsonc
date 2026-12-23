@@ -70,6 +70,7 @@
   // Tracing stays off until a tracing tool is chosen (#1028).
   "observability": {
     "enabled": true,
+    "redact_query_string": true,
     "head_sampling_rate": 1,
     "logs": { "enabled": true, "invocation_logs": true },
     "traces": { "enabled": false },
@@ -113,6 +114,7 @@
     "preview": {
       "observability": {
         "enabled": true,
+        "redact_query_string": true,
         "head_sampling_rate": 0.1,
         "logs": { "enabled": true, "invocation_logs": false },
         "traces": { "enabled": false }
@@ -185,6 +187,7 @@
     "e2e": {
       "observability": {
         "enabled": true,
+        "redact_query_string": true,
         "head_sampling_rate": 0.1,
         "logs": { "enabled": true, "invocation_logs": false },
         "traces": { "enabled": false }
