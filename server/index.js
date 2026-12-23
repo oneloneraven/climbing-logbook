@@ -58,7 +58,8 @@ async function handleRequest(request, env, ctx, log, noteCaller) {
 
   if (hostname.startsWith("my.") && isRead) {
     const ownerRoute = matchOwnerRoute(pathname);
-    if (ownerRoute) return forMethod(await handleOwnedRoute(request, env, ownerRoute.username, ownerRoute.page));
+    if (ownerRoute)
+      return forMethod(await handleOwnedRoute(request, env, ownerRoute.username, ownerRoute.page, noteCaller));
 
     const match = pathname.match(/^\/([^/]+)\/?$/);
     if (match) return forMethod(await handlePublicProfile(request, env, match[1]));
@@ -67,7 +68,8 @@ async function handleRequest(request, env, ctx, log, noteCaller) {
   // Beta enrolment is checked by the page (client/channel-guard.js): a cached shell never reaches here.
   if ((hostname.startsWith("beta.") || env.OWNER_PAGES_ON_ANY_HOST === "true") && isRead) {
     const ownerRoute = matchOwnerRoute(pathname);
-    if (ownerRoute) return forMethod(await handleOwnedRoute(request, env, ownerRoute.username, ownerRoute.page));
+    if (ownerRoute)
+      return forMethod(await handleOwnedRoute(request, env, ownerRoute.username, ownerRoute.page, noteCaller));
   }
 
   const perHostAsset = perHostAssetPath(hostname, pathname);

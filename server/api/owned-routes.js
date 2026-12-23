@@ -1,4 +1,4 @@
-import { resolveUserId } from "../lib/session.js";
+import { callerKind, resolveUserId } from "../lib/session.js";
 import { lookupUserByUsername } from "../lib/user.js";
 import { DEMO_USERNAMES } from "../../shared/demo-personas.js";
 import { SHELL_HEADER, SHELL_PATHS } from "../../shared/owner-routes.js";
@@ -18,8 +18,9 @@ function loginRedirect(request) {
 }
 
 // Null for no session, no such user and someone else's session alike (anti-enumeration).
-async function resolveOwnedSession(request, env, username) {
+async function resolveOwnedSession(request, env, username, noteCaller) {
   const sessionUserId = await resolveUserId(request, env);
+  if (sessionUserId) noteCaller(callerKind(env, sessionUserId));
   const targetUserId = sessionUserId && (await resolveUserIdByUsername(env, username));
   return targetUserId === sessionUserId ? sessionUserId : null;
 }
@@ -41,12 +42,12 @@ async function serveShell(request, env, page) {
   return marked;
 }
 
-export async function handleOwnedRoute(request, env, username, page) {
+export async function handleOwnedRoute(request, env, username, page, noteCaller) {
   if (isDemoOwnedPage(username, page)) {
     return serveShell(request, env, page);
   }
 
-  const userId = await resolveOwnedSession(request, env, username);
+  const userId = await resolveOwnedSession(request, env, username, noteCaller);
   if (!userId) return loginRedirect(request);
 
   return serveShell(request, env, page);

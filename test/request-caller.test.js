@@ -9,13 +9,13 @@ let cookie;
 beforeAll(async () => {
   env.BETA_GATE_ENABLED = "false";
   await resetAuthTables();
-  ({ cookie } = await createAuthedSession({ username: "callertest" }));
+  ({ cookie } = await createAuthedSession({ username: "callertest", hostname: "my.climbinglogbook.com" }));
 });
 beforeEach(() => REQUESTS.writeDataPoint.mockClear());
 
-async function recordedPoint(headers = {}) {
+async function recordedPoint(headers = {}, path = "/-/api/entries") {
   const ctx = createExecutionContext();
-  const request = new Request("https://example.com/-/api/entries", { headers });
+  const request = new Request(`https://my.climbinglogbook.com${path}`, { headers });
   const response = await worker.fetch(request, { ...env, REQUESTS }, ctx);
   await response.text();
   await waitOnExecutionContext(ctx);
@@ -30,6 +30,13 @@ test("a request with a valid session is recorded as a user's, with nothing that 
   expect(point.blobs[4]).toBe("user");
   expect(JSON.stringify(point)).not.toContain("callertest");
   expect(JSON.stringify(point)).not.toContain(id);
+});
+
+test("opening one of your own pages is recorded as a user's request", async () => {
+  const { status, point } = await recordedPoint({ Cookie: cookie }, "/callertest/log");
+  expect(status).toBe(200);
+  expect(point.blobs[0]).toBe("/:username/log");
+  expect(point.blobs[4]).toBe("user");
 });
 
 test("an internal account's request is recorded as internal", async () => {
