@@ -34,12 +34,12 @@
     "e2e:build-fixtures": "mkdir -p public/e2e-fixtures && cp e2e/fixtures/*.html public/e2e-fixtures/ && esbuild e2e/fixtures/map-harness-entry.js --bundle --format=esm --outfile=public/e2e-fixtures/map-harness.js && esbuild e2e/fixtures/pyramid-harness-entry.js --bundle --format=esm --outfile=public/e2e-fixtures/pyramid-harness.js && esbuild client/components/climbing-grade-pyramid.js --bundle --format=esm --outfile=public/e2e-fixtures/climbing-grade-pyramid.js && esbuild client/components/climbing-entries-table.js --bundle --format=esm --outfile=public/e2e-fixtures/climbing-entries-table.js"
   },
   "devDependencies": {
-    "@11ty/eleventy": "3.1.8",
+    "@11ty/eleventy": "3.2.0",
     "@11ty/eleventy-navigation": "^1.0.5",
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@cloudflare/vite-plugin": "^1.70.1",
-    "@cloudflare/vitest-plugin": "^1.13.0",
-    "@cloudflare/workers-types": "^5.20261217.1",
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@tailwindcss/cli": "^4.3.5",
     "@vitest/coverage-v8": "^5.1.2",
     "@wdio/cli": "10.2.0",
@@ -60,18 +60,18 @@
     "tailwindcss": "^4.3.5",
     "topojson-client": "^3.1.0",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "webdriverio": "10.2.0",
     "world-atlas": "^2.0.2",
     "world-countries": "^5.1.0",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.31",
+    "@better-auth/passkey": "1.7.32",
     "@floating-ui/dom": "^1.8.1",
-    "@oneloneraven/beta-interpreter": "0.15.0",
-    "better-auth": "1.7.31",
+    "@oneloneraven/beta-interpreter": "0.15.2",
+    "better-auth": "1.7.32",
     "obscenity": "0.4.6",
     "uqr": "0.1.3",
     "valibot": "^1.6.0"
