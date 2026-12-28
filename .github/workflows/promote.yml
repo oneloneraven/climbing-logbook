@@ -29,7 +29,7 @@ jobs:
       id-token: write
     steps:
       - name: Get a Cloudflare credential
-        uses: oneloneraven/coraxia/.github/actions/cloudflare-credential@f60435e707d96035bb6bed04bdc408d1e382e04f # v0.17.5
+        uses: oneloneraven/coraxia/.github/actions/cloudflare-credential@991df78776b04faeb1d16928d724ddc8a90f0f93 # v0.17.11
       - name: Check the run is on the release tag it promotes
         env:
           REF: ${{ github.ref }}
