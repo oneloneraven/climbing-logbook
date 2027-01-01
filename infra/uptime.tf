@@ -12,7 +12,7 @@ resource "betteruptime_monitor" "home" {
   regions            = ["eu", "us"]
   ssl_expiration     = 14
   domain_expiration  = 30
-  email              = true
+  email              = false
   push               = true
 }
 
@@ -23,7 +23,7 @@ resource "betteruptime_monitor" "app_ready" {
   required_keyword   = "\"ok\":true"
   check_frequency    = local.uptime_check_seconds
   regions            = ["eu", "us"]
-  email              = true
+  email              = false
   push               = true
 }
 
@@ -34,7 +34,7 @@ resource "betteruptime_monitor" "beta_ready" {
   required_keyword   = "\"ok\":true"
   check_frequency    = local.uptime_check_seconds
   regions            = ["eu", "us"]
-  email              = true
+  email              = false
   push               = false
 }
 
