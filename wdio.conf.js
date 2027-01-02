@@ -1,38 +1,11 @@
-import { spawn } from "node:child_process";
 import { SevereServiceError } from "webdriverio";
 import globalSetup from "./e2e/global-setup.js";
 import { CLASSIC_SPEC_NAMES, SHARED_SPEC_NAMES } from "./e2e/shared-specs.js";
 import { pinned, resolveBrowsersOnce, selectedBrowsers } from "./e2e/wdio-browsers.js";
 import { steadyCommands } from "./e2e/wdio-hooks.js";
+import { BASE_URL, serverAnswers, spawnBuiltWorker } from "./scripts/lib/built-worker.mjs";
 
-const BASE_URL = "http://localhost:8787";
-const SERVER_COMMAND =
-  "pnpm run html:build && pnpm run tailwind:build && pnpm run e2e:build-fixtures && pnpm run deploy:build && vite preview --config vite.deploy.config.js";
-let server;
-
-async function answers(url) {
-  try {
-    return (await fetch(url)).ok;
-  } catch {
-    return false;
-  }
-}
-
-async function waitFor(url, timeoutMs) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    if (server.exitCode !== null) throw new Error(`The e2e server exited with code ${server.exitCode}`);
-    if (await answers(url)) return;
-    await new Promise(resolve => setTimeout(resolve, 500));
-  }
-  throw new Error(`${url} didn't answer within ${timeoutMs / 1000}s`);
-}
-
-function stopServer() {
-  try {
-    if (server) process.kill(-server.pid);
-  } catch {}
-}
+let worker;
 
 const specPath = name => `./e2e/${name}.e2e.js`;
 const sharedSpecs = SHARED_SPEC_NAMES.map(specPath);
@@ -64,18 +37,14 @@ export const config = {
     maxParallelContexts: shared ? 1 : Number(process.env.E2E_CONTEXTS ?? 1),
   },
   async onPrepare() {
-    if (await answers(`${BASE_URL}/login/`)) {
+    if (await serverAnswers()) {
       if (process.env.CI) throw new SevereServiceError(`Something is already serving ${BASE_URL}; stop it first`);
     } else {
-      server = spawn("sh", ["-c", SERVER_COMMAND], {
-        stdio: "inherit",
-        detached: true,
-        env: { ...process.env, CLOUDFLARE_ENV: "e2e" },
-      });
+      worker = spawnBuiltWorker({ beforeDeployBuild: ["pnpm run e2e:build-fixtures"] });
       try {
-        await waitFor(`${BASE_URL}/login/`, 180000);
+        await worker.ready();
       } catch (error) {
-        stopServer();
+        worker.stop();
         throw new SevereServiceError(error.message);
       }
     }
@@ -83,6 +52,6 @@ export const config = {
   },
   before: steadyCommands,
   onComplete() {
-    stopServer();
+    worker?.stop();
   },
 };

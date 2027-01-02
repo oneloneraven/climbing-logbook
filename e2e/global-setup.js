@@ -1,35 +1,20 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname } from "node:path";
+import { BASE_URL, D1_OPTIONS, waitFor } from "../scripts/lib/built-worker.mjs";
 import { applyMigrations, DEV_USER, resetDatabase, parseSetCookie } from "../scripts/lib/dev-session.mjs";
 import { seedLogbookData } from "../scripts/lib/seed-data.mjs";
 import { authSecret, seedUsers } from "./seed-users.js";
 import { NEW_OWNER_POOL_SIZE, newOwnerPoolUser, OWNER_POOL_SIZE, ownerPoolUser, resetOwnerPool } from "./owner.js";
 
-const BASE_URL = "http://localhost:8787";
 export const STORAGE_STATE_PATH = "e2e/.auth/dev-session.json";
 
 // Reset every run: seeding only adds missing rows, so a drifted setting would persist.
 
-async function waitForServer(url, timeoutMs = 60_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return;
-    } catch {}
-    await new Promise(resolve => setTimeout(resolve, 500));
-  }
-  throw new Error(`Server at ${url} did not become ready within ${timeoutMs}ms`);
-}
-
-// The e2e Worker is built with CLOUDFLARE_ENV=preview, so these calls must target the same database.
-const D1_OPTIONS = { database: "climbing-logbook-preview", env: "preview" };
-
 // The pools are per browser: one run of WebdriverIO can run every spec in several.
 export default async function globalSetup(_config, options) {
   const browsers = options?.browsers ?? 1;
-  await waitForServer(`${BASE_URL}/-/api/auth/get-session`);
+  await waitFor(`${BASE_URL}/-/api/auth/get-session`, 60_000);
 
   applyMigrations(D1_OPTIONS);
   resetDatabase(D1_OPTIONS);
