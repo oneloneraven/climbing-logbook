@@ -22,6 +22,9 @@ export function getCursor(table, storage = realStorage()) {
   return typeof cursor === "number" ? cursor : 0;
 }
 
+// A pull from the start leaves out deletions the server has since purged, so its rows replace the saved ones.
+export const isWholeTable = (since, cursor) => since === 0 && cursor > 0;
+
 // The next delta for this table then returns every row.
 export function resetCursor(table, storage = realStorage()) {
   const all = readAll(storage);

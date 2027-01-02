@@ -1,6 +1,6 @@
 import { createStore } from "./store.js";
 import { isSynced, markSynced } from "./sync-status.js";
-import { getCursor, setCursor } from "./sync-cursors.js";
+import { getCursor, isWholeTable, setCursor } from "./sync-cursors.js";
 import { needsOnboarding, pullSettings } from "./settings-cache.js";
 import { startPage } from "./boot-gate.js";
 import { pointApexLinksAtApex } from "./apex-links.js";
@@ -58,8 +58,9 @@ async function fetchJson(url) {
 }
 
 async function syncByDelta(store, table, url) {
-  const { [table]: rows, cursor } = await fetchJson(`${url}?since=${getCursor(table)}`);
-  if (await store.mergeConfirmed(table, rows)) setCursor(table, cursor);
+  const since = getCursor(table);
+  const { [table]: rows, cursor } = await fetchJson(`${url}?since=${since}`);
+  if (await store.mergeConfirmed(table, rows, { whole: isWholeTable(since, cursor) })) setCursor(table, cursor);
 }
 
 async function syncEntries(store, warm) {

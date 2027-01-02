@@ -1,5 +1,5 @@
 import { $, browser, expect } from "@wdio/globals";
-import { cachedEntries } from "./entries-cache.js";
+import { cachedEntries, neverOpenIndexedDb } from "./entries-cache.js";
 import { recordNavigations, settle, waitForPath } from "./wdio-browser.js";
 import { holdRequests } from "./wdio-hold.js";
 import { claimOwner, gotoSyncedLog } from "./wdio-owner.js";
@@ -125,6 +125,15 @@ describe("sync page", () => {
       timeout: 20000,
       timeoutMsg: "still on /sync after 20s",
     });
+    await expect($("climbing-entries-table")).toHaveTextContent(expect.stringContaining("Test Crag"));
+  });
+
+  it("a database that never opens doesn't stop the sync, and the climbs come from the server (#1837)", async () => {
+    const owner = await seededOwner();
+    await browser.addInitScript(neverOpenIndexedDb);
+
+    await browser.url(syncUrl(owner));
+    await waitForPath(`/${owner.username}/log`);
     await expect($("climbing-entries-table")).toHaveTextContent(expect.stringContaining("Test Crag"));
   });
 

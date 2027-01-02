@@ -106,7 +106,8 @@ export function createStore({
   };
 
   // Onto the confirmed rows, not the in-memory view, so pending flags never get persisted.
-  async function mergeConfirmed(table, rows) {
+  async function mergeConfirmed(table, rows, { whole = false } = {}) {
+    if (whole) return (table === "entries" ? setEntries : TABLES[table].set)(mergeDelta([], rows));
     if (table !== "entries") {
       const { key, set } = TABLES[table];
       return set(mergeDelta(readCached(key), rows));

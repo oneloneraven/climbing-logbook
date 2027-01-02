@@ -24,6 +24,11 @@ export const entriesDatabase = username => `logbook_entries:${username.toLowerCa
 
 export const cachedEntries = username => browser.execute(readCachedEntries, entriesDatabase(username));
 
+// Chrome does this at times: no success, error or blocked event, ever.
+export function neverOpenIndexedDb() {
+  IDBFactory.prototype.open = () => new EventTarget();
+}
+
 // A browser that won't keep site data in IndexedDB, as some privacy settings do.
 export function refuseIndexedDb() {
   IDBFactory.prototype.open = () => {
