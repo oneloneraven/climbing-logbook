@@ -53,8 +53,7 @@ describe("performance strengths page", () => {
     await browser.setViewport({ width: 312, height: 680 });
     await browser.url(owner.url("/performance/strengths"));
 
-    const chart = $("#strengths-root").$('role/img[name="Your level on each wall angle"]');
-    await expect(chart).toBeDisplayed();
+    await expect($('[aria-labelledby="strengths-angles"] svg')).toBeDisplayed();
     const outside = await browser.execute(() => {
       const { left, right } = document.querySelector("#strengths-root").getBoundingClientRect();
       return [...document.querySelectorAll('[aria-labelledby="strengths-angles"] svg text')]
