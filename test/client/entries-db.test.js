@@ -1,5 +1,5 @@
 import { IDBFactory } from "fake-indexeddb";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openEntriesDb } from "../../client/entries-db.js";
 import { mergeDelta } from "../../client/delta-merge.js";
 
@@ -73,5 +73,28 @@ describe("entries database (#1164)", () => {
     const other = await openEntriesDb("logbook_entries:someoneelse", factory);
     await db.replace(ROWS);
     expect(await other.load()).toBeNull();
+  });
+});
+
+describe("a database that never opens (#1837)", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("is given up on after five seconds", async () => {
+    const opened = openEntriesDb("logbook_entries:test", { open: () => ({}) });
+    const outcome = expect(opened).rejects.toThrow("didn't open");
+    await vi.advanceTimersByTimeAsync(5000);
+    await outcome;
+  });
+
+  it("is closed if it opens after that", async () => {
+    const opening = { result: { close: vi.fn() } };
+    const outcome = expect(openEntriesDb("logbook_entries:test", { open: () => opening })).rejects.toThrow();
+    await vi.advanceTimersByTimeAsync(5000);
+    await outcome;
+
+    opening.onsuccess();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(opening.result.close).toHaveBeenCalledOnce();
   });
 });
