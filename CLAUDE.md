@@ -27,5 +27,5 @@ Read a doc when the work touches it, not up front.
 
 ## Working with Claude
 
-- An Opus-class main session plans, decides and verifies; at most one Sonnet-class subagent does all delegated work, one at a time: [working with Claude](docs/working-with-claude.md).
+- An Opus-class main session plans, decides and verifies; substantial work goes to at most one Sonnet-class subagent at a time, small fixes stay in the main session: [working with Claude](docs/working-with-claude.md).
 - Memory is one fact per file with `MEMORY.md` as the index: [working with Claude](docs/working-with-claude.md#memory).
