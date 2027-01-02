@@ -4,10 +4,13 @@ import { handleReadiness, resetReadinessCache } from "../server/api/health.js";
 import { fetchJson } from "./support.js";
 
 beforeEach(resetReadinessCache);
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  log.warn.mockClear();
+});
 
 const log = { warn: vi.fn() };
-const d1That = first => ({ prepare: vi.fn(() => ({ first })) });
+const d1That = run => ({ prepare: vi.fn(() => ({ run })) });
 
 describe("health checks (#1043)", () => {
   it("answers liveness without touching anything, with the version and no caching", async () => {
@@ -34,7 +37,10 @@ describe("health checks (#1043)", () => {
     const body = await res.json();
     expect(body).toEqual({ ok: false, check: "d1" });
     expect(JSON.stringify(body)).not.toContain("secret");
-    expect(log.warn).toHaveBeenCalledWith("health.ready.failed", expect.objectContaining({ code: "d1" }));
+    expect(log.warn).toHaveBeenCalledWith(
+      "health.ready.failed",
+      expect.objectContaining({ code: "d1", reason: "other" }),
+    );
   });
 
   it("answers 503 when D1 hangs past the timeout", async () => {
@@ -46,6 +52,42 @@ describe("health checks (#1043)", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe("a query the check gave up on (#1814)", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const giveUpOn = async run => {
+      const pending = handleReadiness({ LOGBOOK_DB: d1That(run) }, log);
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect((await pending).status).toBe(503);
+      expect(log.warn.mock.calls).toEqual([["health.ready.failed", { code: "d1", reason: "timeout" }]]);
+      log.warn.mockClear();
+    };
+    const settleAfter = (ms, settle) => () =>
+      new Promise((resolve, reject) => setTimeout(() => settle(resolve, reject), ms));
+
+    it("logs how long a late answer took and how many attempts it needed", async () => {
+      await giveUpOn(settleAfter(9_000, resolve => resolve({ meta: { total_attempts: 2 } })));
+      await vi.advanceTimersByTimeAsync(7_000);
+      expect(log.warn.mock.calls).toEqual([["health.ready.late", { code: "answered", durationMs: 9_000, count: 2 }]]);
+    });
+
+    it("logs which error a late failure was", async () => {
+      const error = new Error("D1_ERROR: D1 DB reset because its code was updated.");
+      await giveUpOn(settleAfter(5_000, (_, reject) => reject(error)));
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(log.warn.mock.calls).toEqual([
+        ["health.ready.late", { code: "failed", reason: "code-updated", durationMs: 5_000, error }],
+      ]);
+    });
+
+    it("logs a query that never comes back, once", async () => {
+      await giveUpOn(() => new Promise(() => {}));
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(log.warn.mock.calls).toEqual([["health.ready.late", { code: "no-answer", durationMs: 27_000 }]]);
+    });
   });
 
   it("reads D1 at most once per 15 seconds, however many checks arrive", async () => {
