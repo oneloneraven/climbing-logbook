@@ -33,7 +33,6 @@ How Climbing Logbook's copy reads: help pages, app text, emails and the home pag
 | Main Channel | regular version, main app, main site | The version at my.climbinglogbook.com, as opposed to *Check our beta*. Title case, not italic |
 | Logbook Beta | | The name of the installed app for *Check our beta*. Keep as it is |
 | beta (lower case) | | Climbing beta: how a climb is done. Write "your beta", as "the beta" reads like the channel |
-| hardest move | crux | The hardest move/sequence field already asks for the crux, so don't ask people to mark one |
 | climb | | What someone logged, in running text |
 | entry | | The record of a climb, in names of actions and forms: **Delete entry**, Report this entry |
 | Performance Insights | Grade Pyramid, as the umbrella | The whole group of reports, in title case. Grade Pyramid is one of them |
