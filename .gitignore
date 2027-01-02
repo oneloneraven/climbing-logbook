@@ -39,6 +39,9 @@ public-dev/
 # instead of bundling anything themselves.
 dist/
 
+# Generated screen captures (`pnpm run brand:screens`)
+output/
+
 # E2E failure screenshots, not source
 test-results/
 

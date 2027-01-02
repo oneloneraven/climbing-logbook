@@ -23,6 +23,7 @@
     "preview": "pnpm run html:build && pnpm run tailwind:build && pnpm run deploy:build && vite preview --config vite.deploy.config.js",
     "seed": "node scripts/seed-dev-data.mjs",
     "seed:demo": "node scripts/seed-demo-accounts.mjs",
+    "brand:screens": "node brand/screens/capture.mjs",
     "audit:usernames": "node scripts/audit-usernames.mjs",
     "lint": "biome check --error-on-warnings .",
     "format": "biome format --write .",

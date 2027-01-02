@@ -4,6 +4,7 @@
     ".github/",
     ".claude/",
     "test/",
+    "brand/",
     "e2e/",
     "scripts/seed-preview-data.mjs",
     "scripts/lib/dev-session.mjs",

@@ -22,6 +22,14 @@ Run after changing what they read; the output is committed.
 | `node scripts/generate-countries.mjs > /tmp/countries.js` | Prints the `COUNTRIES` array for `shared/countries.js`, to paste in. Pins sit on geographic centres. |
 | `node scripts/generate-world-map.mjs` | Writes `static/-/world-map-{greenwich,americas,oceania}.json` (Generated data (in the vault)). |
 
+## Screen captures
+
+| Command | What it does |
+|---|---|
+| `pnpm run brand:screens` | Captures each screen in `brand/screens/screens.js`, light and dark, as 780x1688 PNGs (390x844 at 2x) in `output/brand/screens/`, which it empties first. It builds the Worker, serves it on port 8787 (which must be free), and signs in as the made-up climber in `brand/screens/logbook.js` with headless Chrome. It resets the same local database the e2e tests use, so don't run both at once. Needs `BETTER_AUTH_SECRET` in `.dev.vars`; `CHROMIUM_PATH` overrides the browser. |
+
+Text is set in the machine's own `system-ui` and emoji fonts, so captures match between runs on one machine, not between machines. CI runs the command twice and fails if the two sets differ.
+
 ## The auth schema
 
 `auth.config.mjs` exists only for `better-auth generate`, which writes the auth schema migration. The CLI isn't a dependency, as it pins an old, vulnerable Better Auth, so install it only while regenerating:
