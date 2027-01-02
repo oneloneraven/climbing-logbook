@@ -64,10 +64,15 @@
 }
 
 @utility grade-badge {
-  font-family: monospace;
+  display: inline-block;
+  min-width: 2.5rem;
+  font-family: var(--font-grade);
   font-weight: 700;
-  font-size: var(--text-sm);
-  padding: .15rem .45rem;
+  font-size: 1.1rem;
+  line-height: 1.5rem;
+  letter-spacing: .02em;
+  text-align: center;
+  padding: 0 .3rem;
   border-radius: calc(var(--radius-app) * .5);
   color: var(--grade-badge-ink);
   white-space: nowrap;
@@ -393,6 +398,7 @@
   --font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Bebas Neue", sans-serif;
   --font-code: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --font-grade: "Saira Extra Condensed", "Arial Narrow", sans-serif;
   --field-h:     2.25rem;
 /* The Fiery Red Sunset palette's warm end. The same in both themes: a fixed brand palette. */
   --grade-tier-beginner:     #dc2f02;
@@ -457,6 +463,13 @@
   font-family: "Atkinson Hyperlegible Mono";
   src: url("/-/fonts/AtkinsonHyperlegibleMono-latin.woff2") format("woff2");
   font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Saira Extra Condensed";
+  src: url("/-/fonts/SairaExtraCondensed-Bold.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
