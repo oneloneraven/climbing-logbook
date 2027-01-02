@@ -18,7 +18,7 @@ Run after changing what they read; the output is committed.
 | Command | What it does |
 |---|---|
 | `node scripts/generate-brand-lockup.mjs` | Writes `static/-/brand-lockup.svg` from Bebas Neue outlines, so the lockup never depends on the web font, and the generated block in `climbing-header.js`. Run after changing the text, font or geometry. |
-| `node scripts/generate-beta-icons.mjs` | Rasterises `static/-/beta/icon*.svg` to the committed PNGs. `CHROMIUM_PATH` overrides the browser. |
+| `node scripts/generate-icons.mjs` | Rasterises the app, favicon and Logbook Beta SVGs in `static/-/` to the committed PNGs. The favicons keep the plain peaks, as the bars blur at that size. `CHROMIUM_PATH` overrides the browser. |
 | `node scripts/generate-countries.mjs > /tmp/countries.js` | Prints the `COUNTRIES` array for `shared/countries.js`, to paste in. Pins sit on geographic centres. |
 | `node scripts/generate-world-map.mjs` | Writes `static/-/world-map-{greenwich,americas,oceania}.json` (Generated data (in the vault)). |
 
