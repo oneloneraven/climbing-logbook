@@ -131,6 +131,31 @@ jobs:
           path: test-results/wdio/
           retention-days: 7
 
+  # Not a required check. Two runs, as a screen capture has to come out the same each time.
+  brand-screens:
+    needs: [changes, lint, typecheck]
+    if: needs.changes.outputs.e2e == 'true'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup-node-pnpm
+      # Cloudflare's public always-passes Turnstile test secret, not a credential.
+      - run: echo 'TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA' >> .dev.vars
+      # A test-only value: the capture signs its climber's session cookie with it.
+      - run: echo 'BETTER_AUTH_SECRET=e2e-only-secret-not-used-anywhere-else-0000' >> .dev.vars
+      - run: pnpm run brand:screens
+      - run: mv output/brand/screens "$RUNNER_TEMP/first-capture"
+      - run: pnpm run brand:screens
+      - run: diff --recursive "$RUNNER_TEMP/first-capture" output/brand/screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && hashFiles('output/brand/screens/*.png') != '' }}
+        with:
+          name: brand-screens
+          path: output/brand/screens/
+          retention-days: 7
+
   # The required check: one name for the ruleset, whichever browsers run.
   e2e:
     needs: [changes, e2e-browser]
