@@ -20,29 +20,14 @@ function sqlBool(value) {
 }
 
 const LOCATIONS = [
-  { name: "Fontainebleau", country: "France" },
-  { name: "Magic Wood", country: "Switzerland" },
-  { name: "Kalymnos", country: "Greece" },
-  { name: "Rocklands", country: "South Africa" },
-  { name: "Yosemite", country: "United States" },
-  { name: "Margalef", country: "Spain" },
-  { name: "Railay", country: "Thailand" },
-  { name: "Arco", country: "Italy" },
-];
-const AREAS = [
-  "Bas Cuvier",
-  "Rocher Canon",
-  "95.2",
-  "New Base Camp",
-  "Farmer Wall",
-  "Grande Grotta",
-  "Odyssey",
-  "The Tiger",
-  "The Amphitheatre",
-  "Camp 4",
-  "Sector 6",
-  "Ton Sai Beach",
-  "Massone",
+  { name: "Fontainebleau", country: "France", areas: ["Bas Cuvier", "Rocher Canon", "95.2"] },
+  { name: "Magic Wood", country: "Switzerland", areas: ["Bach", "Kamel"] },
+  { name: "Kalymnos", country: "Greece", areas: ["Grande Grotta", "Odyssey"] },
+  { name: "Rocklands", country: "South Africa", areas: ["Fields of Joy", "Sassies"] },
+  { name: "Yosemite", country: "United States", areas: ["Camp 4"] },
+  { name: "Margalef", country: "Spain", areas: ["Racó de la Finestra"] },
+  { name: "Railay", country: "Thailand", areas: ["One Two Three Wall"] },
+  { name: "Arco", country: "Italy", areas: ["Massone"] },
 ];
 
 const TIERS = {
@@ -137,11 +122,12 @@ function buildPersonaSql(persona) {
     );
     return id;
   });
-  const placeIds = AREAS.map((area, i) => {
+  const places = LOCATIONS.flatMap((loc, i) => loc.areas.map(area => ({ area, locationId: locationIds[i] })));
+  const placeIds = places.map(({ area, locationId }, i) => {
     const id = `demo-${username}-place-${i}`;
-    const locationId = locationIds[i % locationIds.length];
+    // Updated on a re-run, so accounts seeded with the wrong crags are corrected.
     statements.push(
-      `INSERT OR IGNORE INTO places (id, user_id, location_id, area, created_at, updated_at) VALUES (${sqlStr(id)}, ${sqlStr(userId)}, ${sqlStr(locationId)}, ${sqlStr(area)}, ${now}, ${now});`,
+      `INSERT INTO places (id, user_id, location_id, area, created_at, updated_at) VALUES (${sqlStr(id)}, ${sqlStr(userId)}, ${sqlStr(locationId)}, ${sqlStr(area)}, ${now}, ${now}) ON CONFLICT (id) DO UPDATE SET location_id = excluded.location_id, area = excluded.area, updated_at = excluded.updated_at;`,
     );
     return id;
   });
