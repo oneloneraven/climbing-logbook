@@ -3,6 +3,7 @@ export const ENTRIES_DB_BASE = "logbook_entries";
 const ROWS = "rows";
 const META = "meta";
 const NEXT_SEQ = "nextSeq";
+const OPEN_TIMEOUT_MS = 5000;
 
 function request(req) {
   return new Promise((resolve, reject) => {
@@ -31,6 +32,23 @@ async function write(db, work) {
   return done;
 }
 
+// Chrome can leave an open unanswered for good, with no event at all (#1837).
+async function openInTime(opening) {
+  const opened = request(opening);
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new DOMException("The entries database didn't open", "TimeoutError"));
+      opened.then(db => db.close()).catch(() => {});
+    }, OPEN_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([opened, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Rows keep a sequence number so they load in the order a merge left them, not id order.
 export async function openEntriesDb(name, factory = indexedDB) {
   const opening = factory.open(name, 1);
@@ -38,7 +56,7 @@ export async function openEntriesDb(name, factory = indexedDB) {
     opening.result.createObjectStore(ROWS);
     opening.result.createObjectStore(META);
   };
-  const db = await request(opening);
+  const db = await openInTime(opening);
   db.onversionchange = () => db.close();
 
   return {

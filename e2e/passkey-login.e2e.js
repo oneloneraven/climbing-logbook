@@ -106,12 +106,15 @@ describe("logging in with a passkey", () => {
   });
 
   chromeOnly("offers the passkey as autofill on the email field (#1439)", async () => {
+    // Checked before there is an authenticator, which would log in and leave the page by itself.
+    await browser.url(`${OWNED_ORIGIN}/-/login/`);
+    await expect($("#email")).toHaveAttribute("autocomplete", "email webauthn");
+
     await virtualAuthenticator();
     const owner = await claimOwner();
     await addPasskey(owner);
     await clearCookies();
     await browser.url(`${OWNED_ORIGIN}/-/login/`);
-    await expect($("#email")).toHaveAttribute("autocomplete", "email webauthn");
     await waitForPath(`/${owner.username}/log`);
   });
 });

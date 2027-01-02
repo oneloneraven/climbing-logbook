@@ -216,6 +216,20 @@ describe("mergeConfirmed", () => {
     expect(store.getEntries().map(e => e.id)).toEqual(["e1", "e2", "e3"]);
   });
 
+  it("replaces what was saved when the rows are the whole table, so a climb missing from them goes (#1837)", async () => {
+    await store.setEntries(ENTRIES);
+    await store.mergeConfirmed(
+      "entries",
+      [
+        { ...ENTRIES[1], deleted: false },
+        { id: "gone", deleted: true },
+      ],
+      { whole: true },
+    );
+    expect(store.getEntries()).toEqual([ENTRIES[1]]);
+    expect(await storedEntries()).toEqual([ENTRIES[1]]);
+  });
+
   it("merges places and locations the same way", async () => {
     store.setPlaces(PLACES);
     await store.mergeConfirmed("places", [{ id: "p3", locationId: "l1", area: "Apremont" }]);

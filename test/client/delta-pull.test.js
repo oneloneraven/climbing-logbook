@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { pullDelta } from "../../client/delta-pull.js";
+import { resetCursor, setCursor } from "../../client/sync-cursors.js";
 
 const store = { mergeConfirmed: vi.fn(async () => true), confirmedVersion: () => 0 };
 
@@ -11,6 +12,8 @@ function pull(fetchImpl) {
     onFailure,
   }));
 }
+
+beforeEach(() => resetCursor("entries"));
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -61,13 +64,22 @@ describe("pullDelta", () => {
     const loaded = await pullDelta({ store: overtaken, url: "/-/api/entries", table: "entries", onFailure: vi.fn() });
     expect(loaded).toBe(true);
     expect(store.mergeConfirmed).toHaveBeenCalledOnce();
-    expect(store.mergeConfirmed).toHaveBeenCalledWith("entries", [{ id: "a", name: "fresh" }]);
+    expect(store.mergeConfirmed).toHaveBeenCalledWith("entries", [{ id: "a", name: "fresh" }], { whole: true });
   });
 
   it("merges the rows the server sends", async () => {
+    setCursor("entries", 3);
     const { loaded, onFailure } = await pull(async () => Response.json({ entries: [{ id: "a" }], cursor: 5 }));
     expect(loaded).toBe(true);
-    expect(store.mergeConfirmed).toHaveBeenCalledWith("entries", [{ id: "a" }]);
+    expect(store.mergeConfirmed).toHaveBeenCalledWith("entries", [{ id: "a" }], { whole: false });
     expect(onFailure).not.toHaveBeenCalled();
+  });
+
+  it("takes a pull from the start as the whole table, but not an empty answer", async () => {
+    await pull(async () => Response.json({ entries: [{ id: "a" }], cursor: 5 }));
+    expect(store.mergeConfirmed).toHaveBeenLastCalledWith("entries", [{ id: "a" }], { whole: true });
+    resetCursor("entries");
+    await pull(async () => Response.json({ entries: [], cursor: 0 }));
+    expect(store.mergeConfirmed).toHaveBeenLastCalledWith("entries", [], { whole: false });
   });
 });

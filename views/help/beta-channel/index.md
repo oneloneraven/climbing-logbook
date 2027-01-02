@@ -35,7 +35,7 @@ Use my.climbinglogbook.com when you want Climbing Logbook without the new featur
 
 ## Installing Logbook Beta
 
-If you use Climbing Logbook as an installed Progressive Web App (PWA), *Check our beta* is a separate PWA called **Logbook Beta**, with a yellow *Beta* tag on its icon. You can keep both installed, and each opens its own version.
+If you use Climbing Logbook as an installed Progressive Web App (PWA), *Check our beta* is a separate PWA called **Logbook Beta**, with yellow bars on its icon instead of red. You can keep both installed, and each opens its own version.
 
 Install it the same way as Climbing Logbook, from **beta.climbinglogbook.com** while you're in *Check our beta*. [Installing the PWA](/help/install/) has the steps for every device.
 
