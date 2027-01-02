@@ -4,6 +4,7 @@ import {
   combinedSendLabel,
   disciplineLabel,
   flashLabel,
+  gapLabel,
   nameLabel,
   sendLabel,
   statusBadge,
@@ -25,6 +26,13 @@ describe("flashLabel/sendLabel/nameLabel", () => {
   it("pluralize when asked", () => {
     expect(flashLabel("boulder", true)).toBe("Flashes");
     expect(sendLabel("sport", true)).toBe("Redpoints");
+  });
+});
+
+describe("gapLabel", () => {
+  it("names the gap report in the discipline's own terms", () => {
+    expect(gapLabel("boulder")).toBe("Send / Flash Gap");
+    expect(gapLabel("sport")).toBe("Redpoint / Onsight Gap");
   });
 });
 

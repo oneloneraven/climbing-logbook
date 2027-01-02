@@ -1,4 +1,4 @@
-import { flashLabel, sendLabel } from "../status.js";
+import { gapLabel } from "../status.js";
 
 const STEPS = [
   {
@@ -71,7 +71,7 @@ const STEPS = [
     target: "#insight-tiles",
     title: "Your reports",
     body: ({ discipline }) =>
-      `Grade Pyramid, Volume / Intensity, the ${sendLabel(discipline)} / ${flashLabel(discipline)} Gap, Effort / RPE Trend, Strengths / Weaknesses and the Injury / Pain Log. Open any of them for the detail.`,
+      `Grade Pyramid, Volume / Intensity, the ${gapLabel(discipline)}, Effort / RPE Trend, Strengths / Weaknesses and the Injury / Pain Log. Open any of them for the detail.`,
   },
 ];
 

@@ -21,6 +21,21 @@ describe("performance gap page", () => {
     await expect($("body")).toHaveTextContent(contains("Climbstat"));
   });
 
+  it("is headed with the discipline's own name for the gap, and follows a discipline switch", async () => {
+    const owner = await athlete();
+    await browser.url(owner.url("/performance/gap"));
+    await expect($("h1")).toHaveTextContent("Send / Flash Gap");
+    await expect(browser).toHaveTitle("Send / Flash Gap – Climbing Logbook");
+
+    await $("#discipline-btn").click();
+    await $('.discipline-option[data-discipline="sport"]').click();
+    await expect($("h1")).toHaveTextContent("Redpoint / Onsight Gap");
+    await expect(browser).toHaveTitle("Redpoint / Onsight Gap – Climbing Logbook");
+
+    await browser.refresh();
+    await expect($("h1")).toHaveTextContent("Redpoint / Onsight Gap");
+  });
+
   it("renders both grade-labeled line series and the attempts bar", async () => {
     const owner = await athlete();
     await owner.seed({ entries: FLASH_AND_SENDS });

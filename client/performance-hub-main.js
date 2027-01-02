@@ -1,6 +1,6 @@
 import { createAppShell } from "./app-shell.js";
 import { rowCardHtml } from "./row-card.js";
-import { flashLabel, sendLabel } from "./status.js";
+import { gapLabel } from "./status.js";
 import { startPage } from "./boot-gate.js";
 
 const INSIGHTS = [
@@ -31,7 +31,7 @@ const INSIGHTS = [
   },
   {
     id: "insight-gap",
-    title: type => `${sendLabel(type)} / ${flashLabel(type)} Gap`,
+    title: gapLabel,
     description:
       "Compare your first-try sends against what you eventually send once you've worked a climb, and see how many attempts it typically takes.",
     route: "gap",

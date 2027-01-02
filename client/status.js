@@ -7,6 +7,7 @@ const DISCIPLINE_LABEL = { boulder: "Boulder", sport: "Sport" };
 
 export const flashLabel = (type, plural) => FLASH_LABEL[type ?? "boulder"][plural ? 1 : 0];
 export const sendLabel = (type, plural) => SEND_LABEL[type ?? "boulder"][plural ? 1 : 0];
+export const gapLabel = type => `${sendLabel(type)} / ${flashLabel(type)} Gap`;
 export const nameLabel = type => NAME_LABEL[type ?? "boulder"];
 export const disciplineLabel = type => DISCIPLINE_LABEL[type ?? "boulder"];
 
