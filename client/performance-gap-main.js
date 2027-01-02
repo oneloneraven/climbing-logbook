@@ -1,6 +1,6 @@
 import { createReportPage } from "./report-page.js";
 import { renderComboChartHtml } from "./combo-chart.js";
-import { flashLabel, sendLabel } from "./status.js";
+import { flashLabel, gapLabel, sendLabel } from "./status.js";
 import { reportGradePoint, reportPositionOrder } from "../shared/volume-stats.js";
 import { gapHeadline, gapTrend } from "../shared/gap-stats.js";
 import { buildGapReport } from "../shared/reports.js";
@@ -8,6 +8,7 @@ import { buildGapReport } from "../shared/reports.js";
 createReportPage({
   view: "performance-gap",
   rootId: "gap-root",
+  title: gapLabel,
   path: "performance/gap",
   build: buildGapReport,
   renderChart({ buckets, flashMaxByBucket, sendMaxByBucket, avgAttemptsByBucket }, { type, viewScaleId }) {

@@ -5,7 +5,7 @@ import { createReportData } from "./report-data.js";
 import { startPage } from "./boot-gate.js";
 import { insightsHtml } from "./insight-card.js";
 
-export function createReportPage({ view, rootId, path, build, renderChart, insights }) {
+export function createReportPage({ view, rootId, title, path, build, renderChart, insights }) {
   const shell = createAppShell({ render });
   const { username, isDemo, store, syncStatusIcon, headerChrome, updateAdminBar } = shell;
 
@@ -42,7 +42,15 @@ export function createReportPage({ view, rootId, path, build, renderChart, insig
     rootEl.innerHTML = renderChart(latestData[type], context) + insightsHtml(insights(latestData[type], context));
   }
 
+  function renderTitle() {
+    if (!title) return;
+    const text = title(store.getActiveType());
+    document.querySelector(".page-title").textContent = text;
+    document.title = `${text} – Climbing Logbook`;
+  }
+
   function render() {
+    renderTitle();
     headerChrome.updateDisciplinePicker();
     updateAdminBar();
     gradeScalePicker.refresh(); // discipline may have changed under us
