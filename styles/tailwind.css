@@ -65,13 +65,11 @@
 
 @utility grade-badge {
   display: inline-block;
-  min-width: 2.5rem;
   font-family: var(--font-grade);
   font-weight: 700;
   font-size: 1.1rem;
   line-height: 1.5rem;
   letter-spacing: .02em;
-  text-align: center;
   padding: 0 .3rem;
   border-radius: calc(var(--radius-app) * .5);
   color: var(--grade-badge-ink);
