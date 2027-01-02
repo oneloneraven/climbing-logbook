@@ -103,7 +103,8 @@ function pageState(path, ready) {
     !document.querySelector("climbing-tab-bar[ready]") && "the tab bar isn't ready",
     !shown(ready) && `${ready} isn't shown`,
     shown("[data-loading]") && "something is still loading",
-    !document.fonts.check('16px "Bebas Neue"') && "the display font hasn't loaded",
+    [...document.fonts].some(font => font.status === "loading") && "a font is still loading",
+    [...document.fonts].some(font => font.status === "error") && "a font failed to load",
     ![...document.images].every(image => image.complete) && "an image is still loading",
   ].filter(Boolean);
   return { waiting: waiting.join("; ") };
