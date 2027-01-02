@@ -48,7 +48,7 @@ function sectionHtml(id, title, intro, body) {
 function radarHtml(angles) {
   const cx = 180,
     cy = 165,
-    R = 105;
+    R = 100;
   const levelled = angles.filter(a => a.level);
   const steps = levelled.map(a => a.step);
   const lo = Math.min(...steps) - 2,
@@ -80,10 +80,10 @@ function radarHtml(angles) {
     .join("");
   const labels = angles
     .map((a, i) => {
-      const [x, y] = point(i, R + 18);
+      const [x, y] = point(i, R + 14);
       const side = Math.abs(x - cx) >= 5;
       const anchor = !side ? "middle" : x > cx ? "start" : "end";
-      const top = side ? y - 10 : y > cy ? y + 2 : y - 21;
+      const top = side ? y - 10 : y > cy ? y + 6 : y - 25;
       const line = (dy, classes, text) =>
         `<text x="${x}" y="${top + dy}" text-anchor="${anchor}" class="${classes}">${escapeHtml(text)}</text>`;
       return [
