@@ -80,11 +80,17 @@ function radarHtml(angles) {
     .join("");
   const labels = angles
     .map((a, i) => {
-      const [x, y] = point(i, R + 24);
-      const anchor = Math.abs(x - cx) < 5 ? "middle" : x > cx ? "start" : "end";
-      const grade = a.level ?? "–";
-      return `<text x="${x}" y="${y - 3}" text-anchor="${anchor}" class="fill-foreground text-[12px] font-semibold">${escapeHtml(`${humanize(a.angle)} · ${grade}`)}</text>
-        <text x="${x}" y="${y + 12}" text-anchor="${anchor}" class="fill-muted text-[11px]">${a.share}% of climbs</text>`;
+      const [x, y] = point(i, R + 18);
+      const side = Math.abs(x - cx) >= 5;
+      const anchor = !side ? "middle" : x > cx ? "start" : "end";
+      const top = side ? y - 10 : y > cy ? y + 2 : y - 21;
+      const line = (dy, classes, text) =>
+        `<text x="${x}" y="${top + dy}" text-anchor="${anchor}" class="${classes}">${escapeHtml(text)}</text>`;
+      return [
+        line(0, "fill-foreground text-[12px] font-semibold", humanize(a.angle)),
+        line(15, "fill-foreground text-[12px] font-semibold", a.level ?? "–"),
+        line(29, "fill-muted text-[11px]", `${a.share}% of climbs`),
+      ].join(" ");
     })
     .join("");
   const svg = `<svg viewBox="0 0 360 340" class="block w-full max-w-[420px] mx-auto h-auto overflow-visible" role="img" aria-label="Your level on each wall angle">
